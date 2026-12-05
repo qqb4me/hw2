@@ -2,7 +2,7 @@ package championship.chart;
 
 import championship.IResolver;
 import championship.Player;
-import championship.Position;
+import championship.mapper.ChartDataMapper;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartUtils;
 import org.jfree.chart.JFreeChart;
@@ -18,7 +18,6 @@ import org.jfree.chart.plot.XYPlot;
 import org.jfree.chart.renderer.category.BarRenderer;
 import org.jfree.data.category.DefaultCategoryDataset;
 import org.jfree.data.general.DefaultPieDataset;
-import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
 
 import java.awt.Color;
@@ -28,11 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Строит и сохраняет графики для четырёх вариантов задания 2.
@@ -42,6 +37,16 @@ public final class ChartService {
     private static final int HEIGHT = 700;
     private static final Font TITLE_FONT = new Font("SansSerif", Font.BOLD, 18);
     private static final Font TEXT_FONT = new Font("SansSerif", Font.PLAIN, 12);
+
+    private final ChartDataMapper dataMapper;
+
+    public ChartService() {
+        this(new ChartDataMapper());
+    }
+
+    public ChartService(ChartDataMapper dataMapper) {
+        this.dataMapper = dataMapper;
+    }
 
     public List<ChartInfo> createAndSaveAll(
             List<Player> players,
@@ -75,9 +80,9 @@ public final class ChartService {
         for (int currentVariant : variants) {
             JFreeChart chart = switch (currentVariant) {
                 case 1 -> createPositionsPieChart(resolver);
-                case 2 -> createTop10TeamsBarChart(players);
-                case 3 -> createForwardsLineChart(players);
-                case 4 -> createNationalitiesPieChart(players);
+                case 2 -> createTop10TeamsBarChart(resolver);
+                case 3 -> createForwardsLineChart(resolver);
+                case 4 -> createNationalitiesPieChart(resolver);
                 default -> throw new IllegalArgumentException("Неизвестный вариант: " + currentVariant);
             };
 
@@ -101,20 +106,7 @@ public final class ChartService {
      * Вариант 1. Доля игроков каждой позиции — круговая диаграмма.
      */
     private JFreeChart createPositionsPieChart(IResolver resolver) {
-        Map<Position, Long> counts = resolver.getPlayers().stream()
-                .collect(Collectors.groupingBy(
-                        Player::getPosition,
-                        () -> new EnumMap<>(Position.class),
-                        Collectors.counting()
-                ));
-
-        DefaultPieDataset<String> dataset = new DefaultPieDataset<>();
-        for (Position position : Position.values()) {
-            long count = counts.getOrDefault(position, 0L);
-            if (count > 0) {
-                dataset.setValue(position.getRussianName(), count);
-            }
-        }
+        DefaultPieDataset<String> dataset = dataMapper.mapPositionsPieDataset(resolver);
 
         JFreeChart chart = ChartFactory.createPieChart(
                 "Доли позиций игроков",
@@ -137,23 +129,8 @@ public final class ChartService {
     /**
      * Вариант 2. Топ-10 команд по суммарной трансферной стоимости — столбчатая диаграмма.
      */
-    private JFreeChart createTop10TeamsBarChart(List<Player> players) {
-        Map<String, Long> costByTeam = players.stream()
-                .collect(Collectors.groupingBy(
-                        Player::getTeam,
-                        Collectors.summingLong(Player::getTransferCost)
-                ));
-
-        List<Map.Entry<String, Long>> top10 = costByTeam.entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed()
-                        .thenComparing(Map.Entry.comparingByKey()))
-                .limit(10)
-                .toList();
-
-        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
-        for (Map.Entry<String, Long> entry : top10) {
-            dataset.addValue(entry.getValue() / 1_000_000.0, "Стоимость", entry.getKey());
-        }
+    private JFreeChart createTop10TeamsBarChart(IResolver resolver) {
+        DefaultCategoryDataset dataset = dataMapper.mapTop10TeamsCostDataset(resolver);
 
         JFreeChart chart = ChartFactory.createBarChart(
                 "Топ-10 команд по суммарной трансферной стоимости",
@@ -192,22 +169,14 @@ public final class ChartService {
     /**
      * Вариант 3. Зависимость голов от трансферной стоимости для нападающих — линейный график.
      */
-    private JFreeChart createForwardsLineChart(List<Player> players) {
-        XYSeries series = new XYSeries("Нападающие");
-
-        players.stream()
-                .filter(player -> player.getPosition() == Position.FORWARD)
-                .sorted(Comparator.comparingLong(Player::getTransferCost))
-                .forEach(player -> series.add(
-                        player.getTransferCost() / 1_000_000.0,
-                        player.getGoals()
-                ));
+    private JFreeChart createForwardsLineChart(IResolver resolver) {
+        XYSeriesCollection dataset = dataMapper.mapForwardsGoalsVsCostDataset(resolver);
 
         JFreeChart chart = ChartFactory.createXYLineChart(
                 "Голы нападающих в зависимости от трансферной стоимости",
                 "Трансферная стоимость, млн",
                 "Голы",
-                new XYSeriesCollection(series),
+                dataset,
                 PlotOrientation.VERTICAL,
                 false,
                 true,
@@ -228,18 +197,8 @@ public final class ChartService {
     /**
      * Вариант 4. Доля игроков из разных стран — круговая диаграмма.
      */
-    private JFreeChart createNationalitiesPieChart(List<Player> players) {
-        Map<String, Long> countByNationality = players.stream()
-                .collect(Collectors.groupingBy(
-                        Player::getNationality,
-                        Collectors.counting()
-                ));
-
-        DefaultPieDataset<String> dataset = new DefaultPieDataset<>();
-        countByNationality.entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed()
-                        .thenComparing(Map.Entry.comparingByKey()))
-                .forEach(entry -> dataset.setValue(entry.getKey(), entry.getValue()));
+    private JFreeChart createNationalitiesPieChart(IResolver resolver) {
+        DefaultPieDataset<String> dataset = dataMapper.mapNationalitiesPieDataset(resolver);
 
         JFreeChart chart = ChartFactory.createPieChart(
                 "Доли игроков из разных стран",

@@ -3,6 +3,7 @@ package championship;
 import championship.chart.ChartInfo;
 import championship.chart.ChartService;
 import championship.chart.ChartViewer;
+import championship.resolver.PlayerResolver;
 
 import java.awt.GraphicsEnvironment;
 import java.nio.file.Files;

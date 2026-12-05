@@ -1,4 +1,8 @@
-package championship;
+package championship.resolver;
+
+import championship.IResolver;
+import championship.Player;
+import championship.Position;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -86,15 +90,12 @@ public final class PlayerResolver implements IResolver {
                 Map.Entry.<String, Integer>comparingByValue().reversed()
                         .thenComparing(Map.Entry.comparingByKey());
 
-        return goalsByTeam.entrySet().stream()
+        Map<String, Integer> top5 = new LinkedHashMap<>();
+        goalsByTeam.entrySet().stream()
                 .sorted(byGoalsDescending)
                 .limit(5)
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        Map.Entry::getValue,
-                        (first, second) -> first,
-                        LinkedHashMap::new
-                ));
+                .forEach(entry -> top5.put(entry.getKey(), entry.getValue()));
+        return top5;
     }
 
     @Override

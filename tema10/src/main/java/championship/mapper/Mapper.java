@@ -14,15 +14,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Готовит наборы данных (datasets) для графиков из данных чемпионата.
- */
-public final class ChartDataMapper {
+public final class Mapper {
 
-    /**
-     * Вариант 1. Доля игроков каждой позиции.
-     */
-    public DefaultPieDataset<String> mapPositionsPieDataset(IResolver resolver) {
+    public DefaultPieDataset<String> getPositionsData(IResolver resolver) {
         Map<Position, Long> counts = resolver.getPlayers().stream()
                 .collect(Collectors.groupingBy(
                         Player::getPosition,
@@ -40,10 +34,7 @@ public final class ChartDataMapper {
         return dataset;
     }
 
-    /**
-     * Вариант 2. Топ-10 команд по суммарной трансферной стоимости (в млн).
-     */
-    public DefaultCategoryDataset mapTop10TeamsCostDataset(IResolver resolver) {
+    public DefaultCategoryDataset getTopTeamsData(IResolver resolver) {
         Map<String, Long> costByTeam = resolver.getPlayers().stream()
                 .collect(Collectors.groupingBy(
                         Player::getTeam,
@@ -63,10 +54,7 @@ public final class ChartDataMapper {
         return dataset;
     }
 
-    /**
-     * Вариант 3. Зависимость голов от трансферной стоимости (в млн) для нападающих.
-     */
-    public XYSeriesCollection mapForwardsGoalsVsCostDataset(IResolver resolver) {
+    public XYSeriesCollection getForwardsData(IResolver resolver) {
         XYSeries series = new XYSeries("Нападающие");
 
         resolver.getPlayers().stream()
@@ -80,10 +68,7 @@ public final class ChartDataMapper {
         return new XYSeriesCollection(series);
     }
 
-    /**
-     * Вариант 4. Доля игроков из разных стран.
-     */
-    public DefaultPieDataset<String> mapNationalitiesPieDataset(IResolver resolver) {
+    public DefaultPieDataset<String> getNationalitiesData(IResolver resolver) {
         Map<String, Long> countByNationality = resolver.getPlayers().stream()
                 .collect(Collectors.groupingBy(
                         Player::getNationality,

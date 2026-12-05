@@ -14,9 +14,6 @@ import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
-/**
- * Реализация всех запросов из задания через Stream API.
- */
 public final class PlayerResolver implements IResolver {
     private static final Predicate<Player> WITHOUT_AGENCY = player -> !player.hasAgency();
     private static final Predicate<Player> IS_GERMAN =

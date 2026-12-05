@@ -2,7 +2,7 @@ package championship.chart;
 
 import championship.IResolver;
 import championship.Player;
-import championship.mapper.ChartDataMapper;
+import championship.mapper.Mapper;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartUtils;
 import org.jfree.chart.JFreeChart;
@@ -38,15 +38,7 @@ public final class ChartService {
     private static final Font TITLE_FONT = new Font("SansSerif", Font.BOLD, 18);
     private static final Font TEXT_FONT = new Font("SansSerif", Font.PLAIN, 12);
 
-    private final ChartDataMapper dataMapper;
-
-    public ChartService() {
-        this(new ChartDataMapper());
-    }
-
-    public ChartService(ChartDataMapper dataMapper) {
-        this.dataMapper = dataMapper;
-    }
+    private final Mapper mapper = new Mapper();
 
     public List<ChartInfo> createAndSaveAll(
             List<Player> players,
@@ -106,7 +98,7 @@ public final class ChartService {
      * Вариант 1. Доля игроков каждой позиции — круговая диаграмма.
      */
     private JFreeChart createPositionsPieChart(IResolver resolver) {
-        DefaultPieDataset<String> dataset = dataMapper.mapPositionsPieDataset(resolver);
+        DefaultPieDataset<String> dataset = mapper.getPositionsData(resolver);
 
         JFreeChart chart = ChartFactory.createPieChart(
                 "Доли позиций игроков",
@@ -130,7 +122,7 @@ public final class ChartService {
      * Вариант 2. Топ-10 команд по суммарной трансферной стоимости — столбчатая диаграмма.
      */
     private JFreeChart createTop10TeamsBarChart(IResolver resolver) {
-        DefaultCategoryDataset dataset = dataMapper.mapTop10TeamsCostDataset(resolver);
+        DefaultCategoryDataset dataset = mapper.getTopTeamsData(resolver);
 
         JFreeChart chart = ChartFactory.createBarChart(
                 "Топ-10 команд по суммарной трансферной стоимости",
@@ -170,7 +162,7 @@ public final class ChartService {
      * Вариант 3. Зависимость голов от трансферной стоимости для нападающих — линейный график.
      */
     private JFreeChart createForwardsLineChart(IResolver resolver) {
-        XYSeriesCollection dataset = dataMapper.mapForwardsGoalsVsCostDataset(resolver);
+        XYSeriesCollection dataset = mapper.getForwardsData(resolver);
 
         JFreeChart chart = ChartFactory.createXYLineChart(
                 "Голы нападающих в зависимости от трансферной стоимости",
@@ -198,7 +190,7 @@ public final class ChartService {
      * Вариант 4. Доля игроков из разных стран — круговая диаграмма.
      */
     private JFreeChart createNationalitiesPieChart(IResolver resolver) {
-        DefaultPieDataset<String> dataset = dataMapper.mapNationalitiesPieDataset(resolver);
+        DefaultPieDataset<String> dataset = mapper.getNationalitiesData(resolver);
 
         JFreeChart chart = ChartFactory.createPieChart(
                 "Доли игроков из разных стран",

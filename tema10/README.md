@@ -94,17 +94,3 @@ mvn compile exec:java
 ```
 
 Если `--number` и `--variant` не указаны, строятся все четыре графика.
-
-
-## Тестирование и покрытие (Практика 12)
-
-- Юнит-тесты написаны на **JUnit 5** и **Mockito** для `championship.resolver.PlayerResolver` (`PlayerResolverTest`) и `championship.mapper.ChartDataMapper` (`ChartDataMapperTest`).
-- Подключён **JaCoCo** (`jacoco-maven-plugin`) с проверкой **100%** покрытия (инструкции, строки, ветвления) в пакетах `championship.resolver` и `championship.mapper`.
-- Настроен **GitHub Actions** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) для автоматического запуска `./mvnw verify` при `pull_request` в ветку `main`.
-
-```bash
-cd tema10
-./mvnw verify
-```
-
-Отчёт JaCoCo генерируется в `tema10/target/site/jacoco/index.html`.

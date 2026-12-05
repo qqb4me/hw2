@@ -20,22 +20,22 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class ChartDataMapperTest {
+class MapperTest {
 
     @Mock
     private IResolver resolver;
 
-    private final ChartDataMapper mapper = new ChartDataMapper();
+    private final Mapper mapper = new Mapper();
 
     @Test
-    void mapPositionsPieDatasetCountsPresentPositionsInEnumOrder() {
+    void testPositions() {
         when(resolver.getPlayers()).thenReturn(List.of(
                 player("P1", "T1", Position.DEFENDER, "BR", 1_000_000L, 1),
                 player("P2", "T1", Position.DEFENDER, "BR", 2_000_000L, 2),
                 player("P3", "T1", Position.FORWARD, "DE", 3_000_000L, 5)
         ));
 
-        DefaultPieDataset<String> dataset = mapper.mapPositionsPieDataset(resolver);
+        DefaultPieDataset<String> dataset = mapper.getPositionsData(resolver);
 
         assertEquals(2, dataset.getItemCount());
         assertEquals(2.0, dataset.getValue("Защитник").doubleValue());
@@ -45,7 +45,7 @@ class ChartDataMapperTest {
     }
 
     @Test
-    void mapTop10TeamsCostDatasetLimitsToTop10AndConvertsToMillions() {
+    void testTop10Teams() {
         List<Player> players = List.of(
                 player("P1", "Team 01", Position.FORWARD, "BR", 10_000_000L, 1),
                 player("P2", "Team 02", Position.FORWARD, "BR", 10_000_000L, 1),
@@ -61,7 +61,7 @@ class ChartDataMapperTest {
         );
         when(resolver.getPlayers()).thenReturn(players);
 
-        DefaultCategoryDataset dataset = mapper.mapTop10TeamsCostDataset(resolver);
+        DefaultCategoryDataset dataset = mapper.getTopTeamsData(resolver);
 
         assertEquals(10, dataset.getColumnCount());
         assertEquals("Team 10", dataset.getColumnKey(0));
@@ -72,14 +72,14 @@ class ChartDataMapperTest {
     }
 
     @Test
-    void mapForwardsGoalsVsCostDatasetFiltersForwardsAndSortsByCost() {
+    void testForwards() {
         when(resolver.getPlayers()).thenReturn(List.of(
                 player("F2", "T1", Position.FORWARD, "BR", 20_000_000L, 18),
                 player("D1", "T1", Position.DEFENDER, "BR", 15_000_000L, 2),
                 player("F1", "T1", Position.FORWARD, "DE", 5_000_000L, 7)
         ));
 
-        XYSeriesCollection dataset = mapper.mapForwardsGoalsVsCostDataset(resolver);
+        XYSeriesCollection dataset = mapper.getForwardsData(resolver);
 
         assertEquals(1, dataset.getSeriesCount());
         XYSeries series = dataset.getSeries(0);
@@ -92,7 +92,7 @@ class ChartDataMapperTest {
     }
 
     @Test
-    void mapNationalitiesPieDatasetSortsByCountDescendingThenName() {
+    void testNationalities() {
         when(resolver.getPlayers()).thenReturn(List.of(
                 player("P1", "T1", Position.FORWARD, "Germany", 1_000_000L, 1),
                 player("P2", "T1", Position.FORWARD, "Brazil", 1_000_000L, 1),
@@ -100,7 +100,7 @@ class ChartDataMapperTest {
                 player("P4", "T1", Position.FORWARD, "Qatar", 1_000_000L, 1)
         ));
 
-        DefaultPieDataset<String> dataset = mapper.mapNationalitiesPieDataset(resolver);
+        DefaultPieDataset<String> dataset = mapper.getNationalitiesData(resolver);
 
         assertEquals(3, dataset.getItemCount());
         assertEquals("Qatar", dataset.getKey(0));

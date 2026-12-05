@@ -17,10 +17,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class PlayerResolverTest {
+class ResolverTest {
 
     @Test
-    void getPlayersReturnsUnmodifiableCopy() {
+    void testGetPlayers() {
         Player p1 = player("Alice", "Team A", Position.FORWARD, "Brazil", "Agency 1", 10_000_000L, 5, 1);
         PlayerResolver resolver = new PlayerResolver(List.of(p1));
 
@@ -29,7 +29,7 @@ class PlayerResolverTest {
     }
 
     @Test
-    void getCountWithoutAgencyCountsPlayersWithMockedResponses() {
+    void testWithoutAgency() {
         Player noAgency = mock(Player.class);
         when(noAgency.hasAgency()).thenReturn(false);
 
@@ -42,7 +42,7 @@ class PlayerResolverTest {
     }
 
     @Test
-    void getMaxDefenderGoalsCountReturnsMaxOrZeroWhenNoDefenders() {
+    void testMaxDefenderGoals() {
         Player def1 = player("D1", "T1", Position.DEFENDER, "Spain", "A1", 1_000_000L, 4, 0);
         Player def2 = player("D2", "T1", Position.DEFENDER, "Spain", "A1", 2_000_000L, 12, 0);
         Player fwd = player("F1", "T1", Position.FORWARD, "Spain", "A1", 3_000_000L, 30, 0);
@@ -50,25 +50,25 @@ class PlayerResolverTest {
         PlayerResolver resolver = new PlayerResolver(List.of(def1, def2, fwd));
         assertEquals(12, resolver.getMaxDefenderGoalsCount());
 
-        PlayerResolver withoutDefenders = new PlayerResolver(List.of(fwd));
-        assertEquals(0, withoutDefenders.getMaxDefenderGoalsCount());
+        PlayerResolver empty = new PlayerResolver(List.of(fwd));
+        assertEquals(0, empty.getMaxDefenderGoalsCount());
     }
 
     @Test
-    void getTheExpensiveGermanPlayerPositionFindsRussianPositionOrEmpty() {
-        Player cheapGerman = player("G1", "T1", Position.GOALKEEPER, "germany", "A1", 5_000_000L, 0, 0);
-        Player expensiveGerman = player("G2", "T1", Position.MIDFIELD, "Germany", "A1", 25_000_000L, 3, 0);
-        Player expensiveBrazilian = player("B1", "T1", Position.FORWARD, "Brazil", "A1", 99_000_000L, 20, 0);
+    void testExpensiveGerman() {
+        Player cheap = player("G1", "T1", Position.GOALKEEPER, "germany", "A1", 5_000_000L, 0, 0);
+        Player expensive = player("G2", "T1", Position.MIDFIELD, "Germany", "A1", 25_000_000L, 3, 0);
+        Player other = player("B1", "T1", Position.FORWARD, "Brazil", "A1", 99_000_000L, 20, 0);
 
-        PlayerResolver resolver = new PlayerResolver(List.of(cheapGerman, expensiveGerman, expensiveBrazilian));
+        PlayerResolver resolver = new PlayerResolver(List.of(cheap, expensive, other));
         assertEquals("Полузащитник", resolver.getTheExpensiveGermanPlayerPosition());
 
-        PlayerResolver noGermans = new PlayerResolver(List.of(expensiveBrazilian));
-        assertEquals("", noGermans.getTheExpensiveGermanPlayerPosition());
+        PlayerResolver none = new PlayerResolver(List.of(other));
+        assertEquals("", none.getTheExpensiveGermanPlayerPosition());
     }
 
     @Test
-    void getPlayersByPositionGroupsAndJoinsNames() {
+    void testPlayersByPosition() {
         Player p1 = player("Ivan", "T1", Position.DEFENDER, "Russia", "A1", 1_000_000L, 1, 0);
         Player p2 = player("Petr", "T2", Position.DEFENDER, "Russia", "A1", 1_000_000L, 2, 0);
         Player p3 = player("Leo", "T1", Position.FORWARD, "Argentina", "A1", 5_000_000L, 10, 0);
@@ -83,7 +83,7 @@ class PlayerResolverTest {
     }
 
     @Test
-    void getTeamsReturnsSortedUniqueTeams() {
+    void testTeams() {
         Player p1 = player("P1", "Zenit", Position.FORWARD, "Russia", "A1", 1_000_000L, 1, 0);
         Player p2 = player("P2", "Arsenal", Position.DEFENDER, "England", "A1", 1_000_000L, 1, 0);
         Player p3 = player("P3", "Zenit", Position.MIDFIELD, "Russia", "A1", 1_000_000L, 1, 0);
@@ -95,7 +95,7 @@ class PlayerResolverTest {
     }
 
     @Test
-    void getTop5TeamsByGoalsCountSortsDescendingAndBreaksTiesByName() {
+    void testTop5Teams() {
         List<Player> players = List.of(
                 player("P1", "Alpha", Position.FORWARD, "BR", "A", 1L, 10, 0),
                 player("P2", "Beta", Position.FORWARD, "BR", "A", 1L, 10, 0),
@@ -119,7 +119,7 @@ class PlayerResolverTest {
     }
 
     @Test
-    void getAgencyWithMinPlayersCountIgnoresBlankAndFindsMinTotalCost() {
+    void testMinAgency() {
         Player noAgency = player("P0", "T1", Position.FORWARD, "BR", "", 100L, 1, 0);
         Player a1p1 = player("P1", "T1", Position.FORWARD, "BR", "Agency B", 300L, 1, 0);
         Player a1p2 = player("P2", "T1", Position.FORWARD, "BR", "Agency B", 200L, 1, 0);
@@ -129,12 +129,12 @@ class PlayerResolverTest {
         PlayerResolver resolver = new PlayerResolver(List.of(noAgency, a1p1, a1p2, a2, a3));
         assertEquals("Agency A", resolver.getAgencyWithMinPlayersCount());
 
-        PlayerResolver noAgencies = new PlayerResolver(List.of(noAgency));
-        assertEquals("", noAgencies.getAgencyWithMinPlayersCount());
+        PlayerResolver none = new PlayerResolver(List.of(noAgency));
+        assertEquals("", none.getAgencyWithMinPlayersCount());
     }
 
     @Test
-    void getTheRudestTeamFindsHighestAverageRedCardsAndBreaksTies() {
+    void testRudestTeam() {
         Player t1p1 = player("P1", "Team B", Position.DEFENDER, "BR", "A", 1L, 0, 4);
         Player t1p2 = player("P2", "Team B", Position.DEFENDER, "BR", "A", 1L, 0, 2);
         Player t2p1 = player("P3", "Team A", Position.DEFENDER, "BR", "A", 1L, 0, 3);
